@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "Message": {
+      "title": "Message",
+      "description": "A digital wedding guestbook message",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique UUID of the message"
+        },
+        "name": {
+          "type": "string",
+          "description": "Guest's name, max 50 chars"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Guest's relationship to the couple",
+          "enum": ["Waalid", "Walal", "Saaxib", "Xiriir", "Macallin", "Jaar"]
+        },
+        "content": {
+          "type": "string",
+          "description": "The message text, max 500 chars"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server-side timestamp when the message was recorded"
+        }
+      },
+      "required": ["id", "name", "relationship", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Wedding guestbook messages collection"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Hambalyo",
+  "description": "A digital wedding message wall where guests leave personal messages for the couple, tagged by relationship.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

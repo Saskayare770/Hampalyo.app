@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net - default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Messages collection security rules
+    match /messages/{messageId} {
+      // Allowed: anyone can view messages
+      allow read: if true;
+
+      // Allowed: guests can create new messages but only if they match the strict schema
+      allow create: if isValidId(messageId) && isValidMessage(incoming());
+
+      // Disallowed: guests cannot update or delete messages
+      allow update, delete: if false;
+    }
+  }
+}
+
+// Reusable static validation helpers
+function isValidId(id) {
+  return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+}
+
+function incoming() {
+  return request.resource.data;
+}
+
+// Schema validation for message documents
+function isValidMessage(data) {
+  return data.keys().hasAll(['id', 'name', 'relationship', 'content', 'createdAt'])
+    && data.keys().size() == 5
+    && data.id is string
+    && data.id.size() <= 128
+    && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+    && data.name is string
+    && data.name.size() > 0
+    && data.name.size() <= 50
+    && data.relationship is string
+    && (
+         data.relationship == 'Waalid' || 
+         data.relationship == 'Walal' || 
+         data.relationship == 'Saaxib' || 
+         data.relationship == 'Xiriir' || 
+         data.relationship == 'Macallin' || 
+         data.relationship == 'Jaar'
+       )
+    && data.content is string
+    && data.content.size() > 0
+    && data.content.size() <= 500
+    && data.createdAt == request.time;
+}
